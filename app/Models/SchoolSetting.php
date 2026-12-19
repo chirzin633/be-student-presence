@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Override;
+
+class SchoolSetting extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'school_name',
+        'school_logo_path',
+        'school_address',
+        'school_phone',
+        'school_email',
+        'attendance_opening_time',
+        'on_time_deadline',
+        'attendance_closing_time',
+        'notes',
+    ];
+
+    #[Override]
+    protected function casts()
+    {
+        return [
+            'attendance_opening_time' => 'datetime:H:i:s',
+            'on_time_deadline' => 'datetime:H:i:s',
+            'attendance_closing_time' => 'datetime:H:i:s',
+        ];
+    }
+
+    public static function getActive(): ?self
+    {
+        return static::first();
+    }
+
+    public function isAttendanceOpenNow()
+    {
+        $now = now()->setTimezone('Asia/Jakarta');
+        $open = $now->copy()->setTimeFromTimeString($this->attendance_opening_time);
+        $close = $now->copy()->setTimeFromTimeString($this->attendance_closing_time);
+
+        return $now->between($open, $close);
+    }
+
+    public function determineArrivalStatus(string $scanTime): string
+    {
+        $scan = Carbon::parse($scanTime)->setTimezone('Asia/Jakarta');
+        $deadline = $scan->copy()->setTimeFromTimeString($this->on_time_deadline);
+        $closing = $scan->copy()->setTimeFromTimeString($this->attendance_closing_time);
+
+        if ($scan->greaterThan($closing)) {
+            return 'closed';
+        }
+
+        if ($scan->lessThanOrEqualTo($deadline)) {
+            return 'on_time';
+        }
+
+        return 'late';
+    }
+}
