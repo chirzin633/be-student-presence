@@ -33,7 +33,7 @@ class StudentClassPlacement extends Model
 
     public function isActive(): bool
     {
-        return $this->end_date === true;
+        return $this->end_date === null;
     }
 
     public function student(): BelongsTo

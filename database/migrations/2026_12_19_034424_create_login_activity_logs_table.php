@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('login_activity_logs', function (Blueprint $table) {
             $table->id();
 
-            $table->foreignId('user_id')->constrained()->nullOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('email')->nullable();
-            $table->enum('activity_type', ['login', 'logouut']);
+            $table->enum('activity_type', ['login', 'logout']);
             $table->boolean('is_successful')->default(true);
             $table->string('ip_address')->nullable();
             $table->text('user_agent')->nullable();

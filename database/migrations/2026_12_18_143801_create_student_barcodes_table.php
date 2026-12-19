@@ -22,7 +22,6 @@ return new class extends Migration
 
             $table->index('student_id');
             $table->index('is_active');
-            $table->index('barcode_value');
         });
     }
 

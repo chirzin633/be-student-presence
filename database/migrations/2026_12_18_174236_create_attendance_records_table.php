@@ -37,7 +37,6 @@ return new class extends Migration
             $table->index('academic_year_id');
             $table->index('device_id');
             $table->index('attendance_status');
-            $table->index('transaction_uuid');
         });
     }
 

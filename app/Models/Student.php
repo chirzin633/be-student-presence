@@ -52,7 +52,7 @@ class Student extends Model
         return $this->hasMany(StudentClassPlacement::class);
     }
 
-    public function currentClassPlascement(): HasOne
+    public function currentClassPlacement(): HasOne
     {
         return $this->hasOne(StudentClassPlacement::class)
             ->whereNull('end_date')

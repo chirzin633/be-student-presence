@@ -61,7 +61,7 @@ class AttendanceRecord extends Model
 
     public function classGroup(): BelongsTo
     {
-        return $this->belongsTo(ClassGroup::class);
+        return $this->belongsTo(ClassGroup::class, 'class_id');
     }
 
     public function academicYear(): BelongsTo
@@ -71,7 +71,7 @@ class AttendanceRecord extends Model
 
     public function device(): BelongsTo
     {
-        return $this->belongsTo(AttendanceDevice::class);
+        return $this->belongsTo(AttendanceDevice::class, 'device_id');
     }
 
     public function corrections(): HasMany

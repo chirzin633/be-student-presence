@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('student_contacts', function (Blueprint $table) {
             $table->id();
             $table->foreignId('student_id')->constrained()->restrictOnDelete();
+            $table->string('full_name');
             $table->string('relationship'); // Contoh: "Ayah", "Ibu", "Wali"
             $table->string('phone_number')->nullable();
             $table->boolean('is_primary')->default(false);

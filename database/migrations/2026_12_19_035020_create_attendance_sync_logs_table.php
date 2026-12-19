@@ -16,9 +16,10 @@ return new class extends Migration
 
             $table->foreignId('device_id')->constrained('attendance_devices')->restrictOnDelete();
             $table->uuid('transaction_uuid')->nullable();
-            $table->boolean('is_successful');
+            $table->enum('status', ['pending', 'synchronized', 'failed'])->default('pending');
+            $table->unsignedInteger('retry_count')->default(0);
             $table->text('error_message')->nullable();
-            $table->integer('records_processed')->default(0);
+            $table->unsignedInteger('records_processed')->default(0);
             $table->timestamp('synced_at');
 
             $table->timestamps();
@@ -26,6 +27,7 @@ return new class extends Migration
 
             $table->index('device_id');
             $table->index('transaction_uuid');
+            $table->index('status');
             $table->index('synced_at');
         });
     }

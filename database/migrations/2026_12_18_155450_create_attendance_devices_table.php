@@ -21,7 +21,6 @@ return new class extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index('device_code');
             $table->index('is_active');
         });
     }

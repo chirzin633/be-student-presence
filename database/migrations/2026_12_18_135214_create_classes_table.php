@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('academic_year_id')->constrained()->restrictOnDelete();
             $table->foreignId('grade_level_id')->constrained()->restrictOnDelete();
-            $table->foreignId('major_id')->constrained()->nullOnDelete();
+            $table->foreignId('major_id')->nullable()->constrained()->nullOnDelete();
             $table->string('group_number');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

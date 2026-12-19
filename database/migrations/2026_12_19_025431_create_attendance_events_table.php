@@ -24,6 +24,7 @@ return new class extends Migration
             $table->timestamp('event_at');
 
             $table->enum('dismissal_reason', ['sick', 'permission'])->nullable();
+            $table->foreignId('granted_by')->nullable()->constrained('users');
             $table->text('notes')->nullable();
 
             $table->timestamps();

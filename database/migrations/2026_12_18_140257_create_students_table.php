@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('full_name');
             $table->enum('gender', ['L', 'P']);
             $table->string('place_of_birth')->nullable();
-            $table->string('date_of_birth')->nullable();
+            $table->date('date_of_birth')->nullable();
             $table->text('address')->nullable();
             $table->string('photo_path')->nullable();
             $table->boolean('is_active')->default(true);

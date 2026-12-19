@@ -65,6 +65,6 @@ class ClassGroup extends Model
 
     public function studentClassPlacements(): HasMany
     {
-        return $this->hasMany(StudentClassPlacement::class);
+        return $this->hasMany(StudentClassPlacement::class, 'class_id');
     }
 }

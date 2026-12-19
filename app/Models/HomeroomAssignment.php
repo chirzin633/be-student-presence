@@ -34,6 +34,11 @@ class HomeroomAssignment extends Model
         return $this->is_active === true;
     }
 
+    public function teacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
     public function classGroup(): BelongsTo
     {
         return $this->belongsTo(ClassGroup::class, 'class_id');

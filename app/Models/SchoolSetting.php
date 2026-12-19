@@ -42,8 +42,8 @@ class SchoolSetting extends Model
     public function isAttendanceOpenNow()
     {
         $now = now()->setTimezone('Asia/Jakarta');
-        $open = $now->copy()->setTimeFromTimeString($this->attendance_opening_time);
-        $close = $now->copy()->setTimeFromTimeString($this->attendance_closing_time);
+        $open = $now->copy()->setTimeFromTimeString($this->attendance_opening_time instanceof Carbon ? $this->attendance_opening_time->format('H:i:s') : $this->attendance_opening_time);
+        $close = $now->copy()->setTimeFromTimeString($this->attendance_closing_time instanceof Carbon ? $this->attendance_closing_time->format('H:i:s') : $this->attendance_closing_time);
 
         return $now->between($open, $close);
     }
@@ -51,10 +51,15 @@ class SchoolSetting extends Model
     public function determineArrivalStatus(string $scanTime): string
     {
         $scan = Carbon::parse($scanTime)->setTimezone('Asia/Jakarta');
-        $deadline = $scan->copy()->setTimeFromTimeString($this->on_time_deadline);
-        $closing = $scan->copy()->setTimeFromTimeString($this->attendance_closing_time);
+        $deadline = $scan->copy()->setTimeFromTimeString($this->on_time_deadline instanceof Carbon ? $this->on_time_deadline->format('H:i:s') : $this->on_time_deadline);
+        $opening = $scan->copy()->setTimeFromTimeString($this->attendance_opening_time instanceof Carbon ? $this->attendance_opening_time->format('H:i:s') : $this->attendance_opening_time);
+        $closing = $scan->copy()->setTimeFromTimeString($this->attendance_closing_time instanceof Carbon ? $this->attendance_closing_time->format('H:i:s') : $this->attendance_closing_time);
 
-        if ($scan->greaterThan($closing)) {
+        if ($scan->lessThan($opening)) {
+            return 'not_open';
+        }
+
+        if ($scan->greaterThanOrEqualTo($closing)) {
             return 'closed';
         }
 

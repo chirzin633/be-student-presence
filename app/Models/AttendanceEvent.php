@@ -21,6 +21,7 @@ class AttendanceEvent extends Model
         'type',
         'event_at',
         'dismissal_reason',
+        'granted_by',
         'notes',
     ];
 
