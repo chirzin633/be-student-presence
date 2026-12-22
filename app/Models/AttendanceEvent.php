@@ -43,6 +43,11 @@ class AttendanceEvent extends Model
         return in_array($this->type, ['left_without_permission', 'other_incident']);
     }
 
+    public function grantor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'granted_by');
+    }
+
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);

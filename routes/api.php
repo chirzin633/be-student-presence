@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AttendanceCorrectionController;
+use App\Http\Controllers\Api\AttendanceEventController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\StudentController;
@@ -49,5 +50,11 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::patch('/{student}/deactivate', [StudentController::class, 'deactivate']);
             Route::patch('/{student}/reactivate', [StudentController::class, 'reactivate']);
         });
+    });
+
+    // attendance events
+    Route::prefix('attendance-events')->group(function () {
+        Route::get('/', [AttendanceEventController::class, 'index']);
+        Route::post('/', [AttendanceEventController::class, 'store']);
     });
 });
