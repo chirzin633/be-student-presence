@@ -32,6 +32,11 @@ class Student extends Model
         ];
     }
 
+    public function isActive(): bool
+    {
+        return $this->is_active === true;
+    }
+
     public function barcodes(): HasMany
     {
         return $this->hasMany(StudentBarcode::class);
