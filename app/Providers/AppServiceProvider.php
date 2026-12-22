@@ -2,7 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\AttendanceDevice;
+use App\Models\AttendanceRecord;
+use App\Models\Student;
 use App\Models\User;
+use App\Policies\AttendanceDevicePolicy;
+use App\Policies\AttendanceRecordPolicy;
+use App\Policies\StudentPolicy;
+use App\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(AttendanceRecord::class, AttendanceRecordPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(AttendanceDevice::class, AttendanceDevicePolicy::class);
+
+
         Gate::define('manage-students', function ($user) {
             return $user instanceof User && $user->isAdmin();
         });
