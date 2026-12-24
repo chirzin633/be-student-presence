@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AttendanceEventController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarcodeController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentPlacementController;
 use App\Http\Controllers\Api\TeacherAssignmentController;
@@ -107,4 +108,17 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::post('/student-placements/bulk-promotion/preview', [StudentPlacementController::class, 'previewBulkPromotion']);
         Route::post('/student-placements/bulk-promotion/confirm', [StudentPlacementController::class, 'confirmBulkPromotion']);
     });
+
+    // device management
+    Route::middleware('can:manage-devices')->prefix('devices')->group(function () {
+        Route::post('/', [DeviceController::class, 'register']);
+        Route::get('/monitoring', [DeviceController::class, 'monitoring']);
+        Route::get('/{device}/sync-history', [DeviceController::class, 'syncHistory']);
+        Route::patch('/{device}/disable', [DeviceController::class, 'disable']);
+    });
+});
+
+// device sync data
+Route::middleware(['auth:sanctum', 'ability:attendance:sync'])->prefix('device')->group(function () {
+    Route::get('/sync-data', [DeviceController::class, 'syncData']);
 });
