@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\AttendanceEventController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\StudentController;
+use App\Http\Controllers\Api\StudentPlacementController;
 use App\Http\Controllers\Api\TeacherAssignmentController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -90,5 +91,15 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::delete('/teacher-assignments', [TeacherAssignmentController::class, 'unassignTeaching']);
         Route::post('/homeroom-assignments', [TeacherAssignmentController::class, 'assignHomeroom']);
         Route::delete('/homeroom-assignments', [TeacherAssignmentController::class, 'unassignHomeroom']);
+    });
+
+    // student class placement
+    Route::middleware('can:manage-students')->group(function () {
+        Route::post('/student-placements', [StudentPlacementController::class, 'place']);
+        Route::post('/students/{student}/transfer', [StudentPlacementController::class, 'transfer']);
+
+        // Bulk promotion (two-step: preview then confirm)
+        Route::post('/student-placements/bulk-promotion/preview', [StudentPlacementController::class, 'previewBulkPromotion']);
+        Route::post('/student-placements/bulk-promotion/confirm', [StudentPlacementController::class, 'confirmBulkPromotion']);
     });
 });
