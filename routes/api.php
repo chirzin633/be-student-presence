@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AcademicYearController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AttendanceCorrectionController;
 use App\Http\Controllers\Api\AttendanceEventController;
@@ -56,5 +57,18 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
     Route::prefix('attendance-events')->group(function () {
         Route::get('/', [AttendanceEventController::class, 'index']);
         Route::post('/', [AttendanceEventController::class, 'store']);
+    });
+
+    // academic years
+    Route::prefix('academic-years')->group(function () {
+        Route::get('/', [AcademicYearController::class, 'index']);
+        Route::get('/{academicYear}', [AcademicYearController::class, 'show']);
+
+        // admin only
+        Route::middleware('can:manage-academic-years')->group(function () {
+            Route::post('/', [AcademicYearController::class, 'store']);
+            Route::put('/{academicYear}', [AcademicYearController::class, 'update']);
+            Route::patch('/{academicYear}/deactivate', [AcademicYearController::class, 'deactivate']);
+        });
     });
 });
