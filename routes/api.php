@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\AttendanceEventController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\StudentController;
+use App\Http\Controllers\Api\TeacherAssignmentController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 // public routes
@@ -70,5 +72,23 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::put('/{academicYear}', [AcademicYearController::class, 'update']);
             Route::patch('/{academicYear}/deactivate', [AcademicYearController::class, 'deactivate']);
         });
+    });
+
+    // teacher management (admin only)
+    Route::middleware('can:manage-users')->prefix('users')->group(function () {
+        Route::get('/teachers', [UserController::class, 'indexTeachers']);
+        Route::post('/teachers', [UserController::class, 'storeTeacher']);
+        Route::put('/{user}', [UserController::class, 'updateTeacher']);
+        Route::patch('/{user}/deactivate', [UserController::class, 'deactivateTeacher']);
+        Route::patch('/{user}/reactivate', [UserController::class, 'reactivateTeacher']);
+        Route::patch('/{user}/reset-password', [UserController::class, 'resetPassword']);
+    });
+
+    // teacher assignments (admin only)
+    Route::middleware('can:manage-users')->group(function () {
+        Route::post('/teacher-assignments', [TeacherAssignmentController::class, 'assignTeaching']);
+        Route::delete('/teacher-assignments', [TeacherAssignmentController::class, 'unassignTeaching']);
+        Route::post('/homeroom-assignments', [TeacherAssignmentController::class, 'assignHomeroom']);
+        Route::delete('/homeroom-assignments', [TeacherAssignmentController::class, 'unassignHomeroom']);
     });
 });
