@@ -13,6 +13,8 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\LoginActivityLogController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\SchoolCalendarController;
+use App\Http\Controllers\Api\SchoolSettingController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentPlacementController;
 use App\Http\Controllers\Api\TeacherAssignmentController;
@@ -135,5 +137,26 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::get('/configuration-history', [ConfigurationHistoryController::class, 'index']);
         Route::get('/sync-logs', [AttendanceSyncLogController::class, 'index']);
         Route::get('/activity-log', [ActivityLogController::class, 'index']);
+    });
+
+    // school calendar
+    Route::prefix('school-calendar')->group(function () {
+        Route::get('/', [SchoolCalendarController::class, 'index']);
+        Route::get('/{schoolCalendar}', [SchoolCalendarController::class, 'show']);
+
+        Route::middleware('can:manage-school-calendar')->group(function () {
+            Route::post('/', [SchoolCalendarController::class, 'store']);
+            Route::put('/{schoolCalendar}', [SchoolCalendarController::class, 'update']);
+            Route::patch('/{schoolCalendar}/deactivate', [SchoolCalendarController::class, 'deactivate']);
+        });
+    });
+
+    // school setting
+    Route::prefix('school-settings')->group(function () {
+        Route::get('/', [SchoolSettingController::class, 'show']);
+
+        Route::middleware('can:manage-school-settings')->group(function () {
+            Route::post('/', [SchoolSettingController::class, 'update']);
+        });
     });
 });
