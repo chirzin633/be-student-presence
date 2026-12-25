@@ -1,13 +1,17 @@
 <?php
 
 use App\Http\Controllers\Api\AcademicYearController;
+use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AttendanceCorrectionController;
 use App\Http\Controllers\Api\AttendanceEventController;
+use App\Http\Controllers\Api\AttendanceSyncLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarcodeController;
+use App\Http\Controllers\Api\ConfigurationHistoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceController;
+use App\Http\Controllers\Api\LoginActivityLogController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentPlacementController;
@@ -15,17 +19,17 @@ use App\Http\Controllers\Api\TeacherAssignmentController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
-// public routes
+// public
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
+// device kiosk route
+Route::prefix('device')->middleware('auth:sanctum')->group(function () {
+    Route::post('/attendance', [AttendanceController::class, 'store'])
+        ->middleware('ability:attendance:scan');
 
-// device only routes
-Route::middleware(['auth:sanctum', 'ability:attendance:scan'])
-    ->prefix('device')
-    ->group(function () {
-        Route::post('/attendance', [AttendanceController::class, 'store']);
-    });
-
+    Route::get('/sync-data', [DeviceController::class, 'syncData'])
+        ->middleware('ability:attendance:sync');
+});
 
 // authenticated dashboard routes
 Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function () {
@@ -45,6 +49,13 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::post('/{attendanceRecord}/corrections', [AttendanceCorrectionController::class, 'store']);
     });
 
+    // attendance events
+    Route::prefix('attendance-events')->group(function () {
+        Route::get('/', [AttendanceEventController::class, 'index']);
+        Route::post('/', [AttendanceEventController::class, 'store']);
+    });
+
+
     // students
     Route::prefix('students')->group(function () {
         Route::get('/', [StudentController::class, 'index']);
@@ -56,16 +67,18 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::put('/{student}', [StudentController::class, 'update']);
             Route::patch('/{student}/deactivate', [StudentController::class, 'deactivate']);
             Route::patch('/{student}/reactivate', [StudentController::class, 'reactivate']);
-
-            // replace barcode
             Route::post('/{student}/replace-barcode', [BarcodeController::class, 'replace']);
+            Route::post('/{student}/transfer', [StudentPlacementController::class, 'transfer']);
         });
     });
 
-    // attendance events
-    Route::prefix('attendance-events')->group(function () {
-        Route::get('/', [AttendanceEventController::class, 'index']);
-        Route::post('/', [AttendanceEventController::class, 'store']);
+    // student class placement & bulk promotion
+    Route::middleware('can:manage-students')->group(function () {
+        Route::post('/student-placements', [StudentPlacementController::class, 'place']);
+
+        // bulk promotion (two-step: preview then confirm)
+        Route::post('/student-placements/bulk-promotion/preview', [StudentPlacementController::class, 'previewBulkPromotion']);
+        Route::post('/student-placements/bulk-promotion/confirm', [StudentPlacementController::class, 'confirmBulkPromotion']);
     });
 
     // academic years
@@ -81,32 +94,21 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         });
     });
 
-    // teacher management (admin only)
-    Route::middleware('can:manage-users')->prefix('users')->group(function () {
-        Route::get('/teachers', [UserController::class, 'indexTeachers']);
-        Route::post('/teachers', [UserController::class, 'storeTeacher']);
-        Route::put('/{user}', [UserController::class, 'updateTeacher']);
-        Route::patch('/{user}/deactivate', [UserController::class, 'deactivateTeacher']);
-        Route::patch('/{user}/reactivate', [UserController::class, 'reactivateTeacher']);
-        Route::patch('/{user}/reset-password', [UserController::class, 'resetPassword']);
-    });
-
-    // teacher assignments (admin only)
+    // teacher management & assignments (admin only)
     Route::middleware('can:manage-users')->group(function () {
+        Route::prefix('users')->group(function () {
+            Route::get('/teachers', [UserController::class, 'indexTeachers']);
+            Route::post('/teachers', [UserController::class, 'storeTeacher']);
+            Route::put('/{user}', [UserController::class, 'updateTeacher']);
+            Route::patch('/{user}/deactivate', [UserController::class, 'deactivateTeacher']);
+            Route::patch('/{user}/reactivate', [UserController::class, 'reactivateTeacher']);
+            Route::patch('/{user}/reset-password', [UserController::class, 'resetPassword']);
+        });
+
         Route::post('/teacher-assignments', [TeacherAssignmentController::class, 'assignTeaching']);
         Route::delete('/teacher-assignments', [TeacherAssignmentController::class, 'unassignTeaching']);
         Route::post('/homeroom-assignments', [TeacherAssignmentController::class, 'assignHomeroom']);
         Route::delete('/homeroom-assignments', [TeacherAssignmentController::class, 'unassignHomeroom']);
-    });
-
-    // student class placement
-    Route::middleware('can:manage-students')->group(function () {
-        Route::post('/student-placements', [StudentPlacementController::class, 'place']);
-        Route::post('/students/{student}/transfer', [StudentPlacementController::class, 'transfer']);
-
-        // Bulk promotion (two-step: preview then confirm)
-        Route::post('/student-placements/bulk-promotion/preview', [StudentPlacementController::class, 'previewBulkPromotion']);
-        Route::post('/student-placements/bulk-promotion/confirm', [StudentPlacementController::class, 'confirmBulkPromotion']);
     });
 
     // device management
@@ -121,15 +123,17 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
     Route::prefix('reports')->group(function () {
         Route::get('/daily-recap', [ReportController::class, 'dailyRecap']);
         Route::get('/monthly-recap', [ReportController::class, 'monthlyRecap']);
-        Route::get('/student/{studentId}', [ReportController::class, 'studentReport']);
+        Route::get('/student/{studentId}', [ReportController::class, 'studentReport'])->whereNumber('studentId');
         Route::get('/late', [ReportController::class, 'lateReport']);
-
         Route::get('/export/excel', [ReportController::class, 'exportExcel']);
         Route::get('/export/pdf', [ReportController::class, 'exportPdf']);
     });
-});
 
-// device sync data
-Route::middleware(['auth:sanctum', 'ability:attendance:sync'])->prefix('device')->group(function () {
-    Route::get('/sync-data', [DeviceController::class, 'syncData']);
+    // audit log
+    Route::middleware('can:view-audit-logs')->prefix('audit')->group(function () {
+        Route::get('/login-activity', [LoginActivityLogController::class, 'index']);
+        Route::get('/configuration-history', [ConfigurationHistoryController::class, 'index']);
+        Route::get('/sync-logs', [AttendanceSyncLogController::class, 'index']);
+        Route::get('/activity-log', [ActivityLogController::class, 'index']);
+    });
 });

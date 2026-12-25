@@ -52,5 +52,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-devices', function ($user) {
             return $user instanceof User && $user->isAdmin();
         });
+
+        Gate::define('view-audit-logs', function ($user) {
+            return $user instanceof User && $user->isAdmin();
+        });
     }
 }
