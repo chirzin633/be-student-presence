@@ -11,7 +11,9 @@ use App\Http\Controllers\Api\BarcodeController;
 use App\Http\Controllers\Api\ConfigurationHistoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceController;
+use App\Http\Controllers\Api\GradeLevelController;
 use App\Http\Controllers\Api\LoginActivityLogController;
+use App\Http\Controllers\Api\MajorController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SchoolCalendarController;
 use App\Http\Controllers\Api\SchoolSettingController;
@@ -157,6 +159,30 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
 
         Route::middleware('can:manage-school-settings')->group(function () {
             Route::post('/', [SchoolSettingController::class, 'update']);
+        });
+    });
+
+    // grade levels
+    Route::prefix('grade-levels')->group(function () {
+        Route::get('/', [GradeLevelController::class, 'index']);
+        Route::get('/{gradeLevel}', [GradeLevelController::class, 'show']);
+
+        Route::middleware('can:manage-grade-levels')->group(function () {
+            Route::post('/', [GradeLevelController::class, 'store']);
+            Route::put('/{gradeLevel}', [GradeLevelController::class, 'update']);
+            Route::patch('/{gradeLevel}/deactivate', [GradeLevelController::class, 'deactivate']);
+        });
+    });
+
+    // majors
+    Route::prefix('majors')->group(function () {
+        Route::get('/', [MajorController::class, 'index']);
+        Route::get('/{major}', [MajorController::class, 'show']);
+
+        Route::middleware('can:manage-majors')->group(function () {
+            Route::post('/', [MajorController::class, 'store']);
+            Route::put('/{major}', [MajorController::class, 'update']);
+            Route::patch('/{major}/deactivate', [MajorController::class, 'deactivate']);
         });
     });
 });

@@ -64,5 +64,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-school-settings', function ($user) {
             return $user instanceof User && $user->isAdmin();
         });
+
+        Gate::define('manage-grade-levels', function ($user) {
+            return $user instanceof User && $user->isAdmin();
+        });
+
+        Gate::define('manage-majors', function ($user) {
+            return $user instanceof User && $user->isAdmin();
+        });
     }
 }
