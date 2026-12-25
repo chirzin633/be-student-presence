@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarcodeController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentPlacementController;
 use App\Http\Controllers\Api\TeacherAssignmentController;
@@ -55,7 +56,6 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::put('/{student}', [StudentController::class, 'update']);
             Route::patch('/{student}/deactivate', [StudentController::class, 'deactivate']);
             Route::patch('/{student}/reactivate', [StudentController::class, 'reactivate']);
-
 
             // replace barcode
             Route::post('/{student}/replace-barcode', [BarcodeController::class, 'replace']);
@@ -115,6 +115,17 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::get('/monitoring', [DeviceController::class, 'monitoring']);
         Route::get('/{device}/sync-history', [DeviceController::class, 'syncHistory']);
         Route::patch('/{device}/disable', [DeviceController::class, 'disable']);
+    });
+
+    // reports
+    Route::prefix('reports')->group(function () {
+        Route::get('/daily-recap', [ReportController::class, 'dailyRecap']);
+        Route::get('/monthly-recap', [ReportController::class, 'monthlyRecap']);
+        Route::get('/student/{studentId}', [ReportController::class, 'studentReport']);
+        Route::get('/late', [ReportController::class, 'lateReport']);
+
+        Route::get('/export/excel', [ReportController::class, 'exportExcel']);
+        Route::get('/export/pdf', [ReportController::class, 'exportPdf']);
     });
 });
 
