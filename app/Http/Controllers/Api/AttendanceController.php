@@ -24,6 +24,7 @@ class AttendanceController extends Controller
         }
 
         $validated = $request->validated();
+        $isOfflineSync = $request->boolean('is_offline_sync', false);
 
         try {
             $result = $this->attendanceService->processScan([
@@ -31,7 +32,7 @@ class AttendanceController extends Controller
                 'scanned_at' => $validated['scanned_at'],
                 'transaction_uuid' => $validated['transaction_uuid'],
                 'device_id' => $device?->id,
-            ]);
+            ], $isOfflineSync);
 
             // log sync succes
             $this->attendanceService->logSync(

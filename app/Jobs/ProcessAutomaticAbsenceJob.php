@@ -49,7 +49,7 @@ class ProcessAutomaticAbsenceJob implements ShouldQueue
             })
             ->with(['classPlacements' => function ($q) use ($today) {
                 $q->effectiveOn($today)
-                    ->latest('effective_start_date');
+                    ->latest('start_date');
             }])
             ->chunkById(100, function ($students) use ($today, &$createdCount, &$skippedCount) {
                 foreach ($students as $student) {

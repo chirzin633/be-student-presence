@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Override;
 
 class StoreAttendanceRequest extends FormRequest
@@ -15,17 +16,16 @@ class StoreAttendanceRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
             'barcode_value' => ['required', 'string'],
-            'scanned_at' => ['required', 'date'],
+            'scanned_at' => ['required', 'date', Rule::when($this->boolean('is_offline_sync'), [
+                'before_or_equal:+5 minutes',
+                'after_or_equal:-7 days',
+            ])],
             'transaction_uuid' => ['required', 'uuid'],
+            'is_offline_sync' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -38,6 +38,8 @@ class StoreAttendanceRequest extends FormRequest
             'scanned_at.date' => 'Format waktu scan tidak valid.',
             'transaction_uuid.required' => 'Transaction UUID wajib diisi.',
             'transaction_uuid.uuid' => 'Format transaction UUID tidak valid.',
+            'scanned_at.before_or_equal' => 'Waktu scan berada di masa depan. Periksa jam perangkat.',
+            'scanned_at.after_or_equal' => 'Scan offline sudah lebih dari 7 hari dan tidak dapat disinkronkan.',
         ];
     }
 }

@@ -55,17 +55,15 @@ class TeacherAssignmentService
     public function assignHomeroom($userId, $classId, $academicYearId)
     {
         return DB::transaction(function () use ($userId, $classId, $academicYearId) {
-            HomeroomAssignment::where([
-                'class_id' => $classId,
-                'academic_year_id' => $academicYearId,
-                'is_active' => true,
-            ])->update(['is_active' => false]);
-
-            $assignment = HomeroomAssignment::create(
+            $assignment = HomeroomAssignment::updateOrCreate(
                 [
-                    'user_id' => $userId,
+
                     'class_id' => $classId,
                     'academic_year_id' => $academicYearId,
+
+                ],
+                [
+                    'user_id' => $userId,
                     'is_active' => true,
                 ]
             );

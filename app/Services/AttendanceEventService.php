@@ -15,9 +15,8 @@ class AttendanceEventService
     {
         return DB::transaction(function () use ($data, $userId) {
 
-            $eventDate = Carbon::parse($data['event_at'])
-                ->setTimezone('Asia/Jakarta')
-                ->toDateString();
+            $eventAt = Carbon::parse($data['event_at'])->setTimezone('Asia/Jakarta');
+            $eventDate = $eventAt->toDateString();
 
             $placementExists = StudentClassPlacement::effectiveOn($eventDate)
                 ->where('student_id', $data['student_id'])
@@ -37,7 +36,7 @@ class AttendanceEventService
                 'academic_year_id' => $data['academic_year_id'],
                 'recorded_by' => $userId,
                 'type' => $data['type'],
-                'event_at' => $data['event_at'],
+                'event_at' => $eventAt,
                 'dismissal_reason' => $data['dismissal_reason'] ?? null,
                 'granted_by' => $data['granted_by'] ?? null,
                 'notes' => $data['notes'] ?? null,

@@ -58,8 +58,8 @@ class AttendanceService
             }
 
             // validasi barcode aktif
-            $barcode = StudentBarcode::byValue($data['barcode_value'])->active()->first();
-            if (!$barcode) {
+            $barcode = StudentBarcode::byValue($data['barcode_value'])->first();
+            if (!$barcode || (!$barcode->is_active && (!$isOfflineSync || $barcode->updated_at->lte($scanTime)))) {
                 throw new DomainException('Barcode tidak ditemukan atau tidak aktif.');
             }
 
@@ -78,17 +78,24 @@ class AttendanceService
             }
 
             // cek duplikasi per siswa per tanggal
-            $exists = AttendanceRecord::onDate($attendanceDate)
+            $current = AttendanceRecord::onDate($attendanceDate)
                 ->where('student_id', $student->id)
-                ->exists();
+                ->lockForUpdate()
+                ->first();
 
-            if ($exists) {
+            // absent otomatis yang belum dikoreksi boleh ditimpa scan offline.
+            $replaceable = $isOfflineSync
+                && $current?->attendance_status === 'absent'
+                && $current->device_id === null
+                && $current->corrections()->doesntExist();
+
+            if ($current && !$replaceable) {
                 throw new DomainException('Anda sudah melakukan absensi hari ini.');
             }
 
             try {
                 // create record absensi
-                $record = AttendanceRecord::create([
+                $attributes = [
                     'student_id' => $student->id,
                     'class_id' => $placement->class_id,
                     'academic_year_id' => $placement->academic_year_id,
@@ -99,7 +106,24 @@ class AttendanceService
                     'scanned_at' => $scanTime,
                     'synced_at' => now(),
                     'transaction_uuid' => $data['transaction_uuid'] ?? null,
-                ]);
+                ];
+
+                if ($replaceable) {
+                    $current->update($attributes + ['notes' => null]);
+                    $record = $current;
+
+                    activity()
+                        ->performedOn($record)
+                        ->withProperties([
+                            'transaction_uuid' => $attributes['transaction_uuid'],
+                            'device_id' => $attributes['device_id'],
+                            'scanned_at' => $scanTime->toIso8601String(),
+                            'arrival_status' => $arrivalStatus,
+                        ])
+                        ->log('Auto absence replaced by offline scan');
+                } else {
+                    $record = AttendanceRecord::create($attributes);
+                }
             } catch (UniqueConstraintViolationException) {
                 if (!empty($data['transaction_uuid'])) {
                     $existing = AttendanceRecord::byTransactionUuid($data['transaction_uuid'])->first();
