@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\MajorController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SchoolCalendarController;
 use App\Http\Controllers\Api\SchoolSettingController;
+use App\Http\Controllers\Api\StudentContactController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentPlacementController;
 use App\Http\Controllers\Api\TeacherAssignmentController;
@@ -74,6 +75,13 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::patch('/{student}/reactivate', [StudentController::class, 'reactivate']);
             Route::post('/{student}/replace-barcode', [BarcodeController::class, 'replace']);
             Route::post('/{student}/transfer', [StudentPlacementController::class, 'transfer']);
+
+            // student contacts
+            Route::get('/{student}/contacts', [StudentContactController::class, 'index']);
+            Route::get('/{student}/contacts/{contact}', [StudentContactController::class, 'show']);
+            Route::post('/{student}/contacts', [StudentContactController::class, 'store']);
+            Route::put('/{student}/contacts/{contact}', [StudentContactController::class, 'update']);
+            Route::delete('/{student}/contacts/{contact}', [StudentContactController::class, 'destroy']);
         });
     });
 
