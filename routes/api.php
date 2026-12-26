@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\AttendanceEventController;
 use App\Http\Controllers\Api\AttendanceSyncLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarcodeController;
+use App\Http\Controllers\Api\ClassGroupController;
 use App\Http\Controllers\Api\ConfigurationHistoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceController;
@@ -183,6 +184,19 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::post('/', [MajorController::class, 'store']);
             Route::put('/{major}', [MajorController::class, 'update']);
             Route::patch('/{major}/deactivate', [MajorController::class, 'deactivate']);
+        });
+    });
+
+    // class group
+    Route::prefix('classes')->group(function () {
+        Route::get('/', [ClassGroupController::class, 'index']);
+        Route::get('/{classGroup}', [ClassGroupController::class, 'show']);
+
+        // Admin only
+        Route::middleware('can:manage-classes')->group(function () {
+            Route::post('/', [ClassGroupController::class, 'store']);
+            Route::put('/{classGroup}', [ClassGroupController::class, 'update']);
+            Route::patch('/{classGroup}/deactivate', [ClassGroupController::class, 'deactivate']);
         });
     });
 });

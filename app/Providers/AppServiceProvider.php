@@ -72,5 +72,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-majors', function ($user) {
             return $user instanceof User && $user->isAdmin();
         });
+
+        Gate::define('manage-classes', function ($user) {
+            return $user instanceof User && $user->isAdmin();
+        });
     }
 }
