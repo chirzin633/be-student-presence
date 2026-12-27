@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\SchoolCalendarController;
 use App\Http\Controllers\Api\SchoolSettingController;
 use App\Http\Controllers\Api\StudentContactController;
 use App\Http\Controllers\Api\StudentController;
+use App\Http\Controllers\Api\StudentImportController;
 use App\Http\Controllers\Api\StudentPlacementController;
 use App\Http\Controllers\Api\TeacherAssignmentController;
 use App\Http\Controllers\Api\UserController;
@@ -82,6 +83,16 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::post('/{student}/contacts', [StudentContactController::class, 'store']);
             Route::put('/{student}/contacts/{contact}', [StudentContactController::class, 'update']);
             Route::delete('/{student}/contacts/{contact}', [StudentContactController::class, 'destroy']);
+
+            // excel import
+            Route::get('/import/template', [StudentImportController::class, 'downloadTemplate']);
+            Route::post('/import/preview', [StudentImportController::class, 'previewImport']);
+            Route::post('/import/confirm', [StudentImportController::class, 'confirmImport']);
+
+            // excel bulk update
+            Route::get('/bulk-update/template', [StudentImportController::class, 'downloadBulkUpdateTemplate']);
+            Route::post('/bulk-update/preview', [StudentImportController::class, 'previewBulkUpdate']);
+            Route::post('/bulk-update/confirm', [StudentImportController::class, 'confirmBulkUpdate']);
         });
     });
 
