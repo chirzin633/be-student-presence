@@ -13,6 +13,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class StudentImportService
 {
+    public function __construct(private BarcodeService $barcodeService) {}
+
     public function previewImport(UploadedFile $file)
     {
         $import = new StudentImport();
@@ -32,6 +34,11 @@ class StudentImportService
     {
         $created = 0;
 
+        $validRows = collect($validRows)
+            ->sortByDesc(fn($row) => !empty($row['barcode_value']))
+            ->values()
+            ->all();
+
         DB::transaction(function () use ($validRows, &$created) {
             foreach ($validRows as $row) {
                 $student = Student::create([
@@ -44,12 +51,16 @@ class StudentImportService
                     'is_active' => true,
                 ]);
 
-                StudentBarcode::create([
-                    'student_id' => $student->id,
-                    'barcode_value' => $row['barcode_value'],
-                    'is_active' => true,
-                    'reason' => 'initial_import',
-                ]);
+                if (!empty($row['barcode_value'])) {
+                    StudentBarcode::create([
+                        'student_id' => $student->id,
+                        'barcode_value' => $row['barcode_value'],
+                        'is_active' => true,
+                        'reason' => 'initial_import',
+                    ]);
+                } else {
+                    $this->barcodeService->createUniqueBarcode($student->id, 'initial');
+                }
 
                 $created++;
             }

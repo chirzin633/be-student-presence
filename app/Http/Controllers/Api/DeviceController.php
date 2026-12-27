@@ -7,6 +7,8 @@ use App\Http\Requests\RegisterDeviceRequest;
 use App\Http\Resources\AttendanceDeviceResource;
 use App\Http\Resources\AttendanceSyncLogResource;
 use App\Models\AttendanceDevice;
+use App\Models\SchoolCalendar;
+use App\Models\SchoolSetting;
 use App\Services\DeviceService;
 use Illuminate\Http\Request;
 
@@ -69,9 +71,27 @@ class DeviceController extends Controller
     public function syncData()
     {
         $students = $this->deviceService->getSyncStudentData();
+        $setting = SchoolSetting::getActive();
+        $today = now('Asia/Jakarta')->toDateString();
 
         return response()->json([
             'data' => $students,
+            'settings' => $setting ? [
+                'timezone' => 'Asia/Jakarta',
+                'school_days' => $setting->schoolDays(),
+                'opening_time' => $setting->attendance_opening_time->format('H:i'),
+                'on_time_deadline' => $setting->on_time_deadline->format('H:i'),
+                'closing_time' => $setting->attendance_closing_time->format('H:i'),
+            ] : null,
+            'holidays' => SchoolCalendar::nonSchoolDays()
+                ->where('end_date', '>=', $today)
+                ->orderBy('start_date')
+                ->get()
+                ->map(fn($h) => [
+                    'start_date' => $h->start_date->toDateString(),
+                    'end_date' => $h->end_date->toDateString(),
+                    'title' => $h->title,
+                ]),
             'generated_at' => now()->toISOString(),
             'total_records' => count($students),
         ]);

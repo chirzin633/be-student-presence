@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AttendanceController;
 use App\Http\Controllers\Api\AttendanceCorrectionController;
 use App\Http\Controllers\Api\AttendanceEventController;
+use App\Http\Controllers\Api\AttendanceRecordController;
 use App\Http\Controllers\Api\AttendanceSyncLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarcodeController;
@@ -53,6 +54,8 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
 
     // attendance correction
     Route::prefix('attendance-records')->group(function () {
+        Route::get('/', [AttendanceRecordController::class, 'index']);
+        Route::post('/', [AttendanceRecordController::class, 'store']);
         Route::get('/{attendanceRecord}/corrections', [AttendanceCorrectionController::class, 'index']);
         Route::post('/{attendanceRecord}/corrections', [AttendanceCorrectionController::class, 'store']);
     });

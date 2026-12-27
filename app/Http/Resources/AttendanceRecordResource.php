@@ -18,6 +18,7 @@ class AttendanceRecordResource extends JsonResource
             'id' => $this->id,
             'student_id' => $this->student_id,
             'student_name' => $this->student?->full_name,
+            'nis' => $this->student?->nis,
             'class_name' => $this->classGroup?->display_name,
             'attendance_date' => $this->attendance_date?->toDateString(),
             'attendance_status' => $this->attendance_status,
@@ -25,6 +26,7 @@ class AttendanceRecordResource extends JsonResource
             'scanned_at' => $this->scanned_at?->toISOString(),
             'synced_at' => $this->synced_at?->toISOString(),
             'transaction_uuid' => $this->transaction_uuid,
+            'notes' => $this->notes,
         ];
     }
 }

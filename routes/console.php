@@ -2,19 +2,25 @@
 
 use App\Jobs\DailyDatabaseBackupJob;
 use App\Jobs\ProcessAutomaticAbsenceJob;
+use App\Models\SchoolCalendar;
+use App\Models\SchoolSetting;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 
 // auto absen setiap hari pukul 12:00
 Schedule::job(new ProcessAutomaticAbsenceJob())
-    ->dailyAt('12:00')
+    ->everyMinute()
     ->timezone('Asia/Jakarta')
-    ->withoutOverlapping()
-    ->onSuccess(function () {
-        Log::info('Scheduled auto-absence dispatched successfully.');
-    })
-    ->onFailure(function () {
-        Log::error('Scheduled auto-absence dispatch failed.');
+    ->when(function () {
+        $setting = SchoolSetting::getActive();
+        $now = now('Asia/Jakarta');
+        $today = $now->toDateString();
+
+        return $setting
+            && $now->format('H:i:s') >= $setting->attendance_closing_time->format('H:i:s')
+            && SchoolCalendar::checkIsSchoolDay($today)
+            && ! Cache::has("auto-absence:{$today}");
     });
 
 // daily backup: setiap hari pukul 01:00

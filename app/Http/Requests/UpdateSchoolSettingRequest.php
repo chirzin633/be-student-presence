@@ -26,6 +26,8 @@ class UpdateSchoolSettingRequest extends FormRequest
             'school_address' => ['nullable', 'string', 'max:1000'],
             'school_phone' => ['nullable', 'string', 'max:50'],
             'school_email' => ['nullable', 'email', 'max:255'],
+            'school_days'   => ['sometimes', 'array', 'min:1'],
+            'school_days.*' => ['integer', 'between:1,7', 'distinct'],
             'attendance_opening_time' => ['sometimes', 'date_format:H:i'],
             'on_time_deadline' => ['sometimes', 'date_format:H:i'],
             'attendance_closing_time' => ['sometimes', 'date_format:H:i'],

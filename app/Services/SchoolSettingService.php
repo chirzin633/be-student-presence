@@ -24,7 +24,7 @@ class SchoolSettingService
                 throw new DomainException('Pengaturan sekolah belum diinisialisasi. Jalankan seeder terlebih dahulu.');
             }
 
-            $oldAttributes = $setting->getOriginal();
+            $oldAttributes = $setting->getRawOriginal();
             $setting->update($data);
             $changes = $setting->getChanges();
 

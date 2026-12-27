@@ -56,20 +56,22 @@ class BarcodeService
         );
     }
 
-    private function createUniqueBarcode($studentId, $reason)
+    public function createUniqueBarcode($studentId, $reason)
     {
         $year = Carbon::now('Asia/Jakarta')->year;
         $prefix = "STD-{$year}-";
-        $maxAttempts = 100;
 
-        for ($i = 0; $i < $maxAttempts; $i++) {
-
-            $candidate = $this->nextBarcodeCandidate($year, $prefix);
+        for ($i = 0; $i < 5; $i++) {
+            $lastSeq = StudentBarcode::withTrashed()
+                ->where('barcode_value', 'like', "{$prefix}%")
+                ->selectRaw('MAX(CAST(SUBSTRING(barcode_value, ?) AS UNSIGNED)) AS seq', [strlen($prefix) + 1])
+                ->lockForUpdate()
+                ->first()?->seq;
 
             try {
                 return StudentBarcode::create([
                     'student_id' => $studentId,
-                    'barcode_value' => $candidate,
+                    'barcode_value' => sprintf('%s%04d', $prefix, (int) $lastSeq + 1),
                     'is_active' => true,
                     'reason' => $reason,
                 ]);
@@ -78,17 +80,6 @@ class BarcodeService
             }
         }
 
-        throw new RuntimeException('Gagal menghasilkan barcode unik setelah beberapa percobaan.');
-    }
-
-    private function nextBarcodeCandidate($year, $prefix)
-    {
-        $lastBarcode = StudentBarcode::where('barcode_value', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->value('barcode_value');
-
-        $lastSeq = $lastBarcode ? (int) substr($lastBarcode, strlen($prefix)) : 0;
-
-        return sprintf('STD-%d-%04d', $year, $lastSeq + 1);
+        throw new RuntimeException('Gagal menghasilkan barcode unik.');
     }
 }

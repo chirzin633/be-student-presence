@@ -29,6 +29,8 @@ class SchoolSettingResource extends JsonResource
             'school_address' => $this->school_address,
             'school_phone' => $this->school_phone,
             'school_email' => $this->school_email,
+            'school_days' => $this->schoolDays(),
+
             'attendance_opening_time' => $this->attendance_opening_time instanceof Carbon
                 ? $this->attendance_opening_time->format('H:i')
                 : $this->attendance_opening_time,

@@ -61,7 +61,7 @@ class StudentImportController extends Controller
             'valid_rows.*.place_of_birth' => ['nullable', 'string', 'max:100'],
             'valid_rows.*.date_of_birth' => ['nullable', 'date'],
             'valid_rows.*.address' => ['nullable', 'string', 'max:1000'],
-            'valid_rows.*.barcode_value' => ['required', 'string', 'max:100', 'distinct', 'unique:student_barcodes,barcode_value'],
+            'valid_rows.*.barcode_value' => ['nullable', 'string', 'max:100', 'distinct', 'unique:student_barcodes,barcode_value'],
         ]);
 
         $result = $this->importService->confirmImport($validated['valid_rows']);

@@ -19,6 +19,7 @@ class SchoolSettingSeeder extends Seeder
                 'school_address' => 'Jl. Dr. Wahidin Sudirohusodo No. 81, Kelurahan Sukapura, Kecamatan Kejaksan, Kota Cirebon',
                 'school_phone' => '0231-203666',
                 'school_email' => 'admin@sman1crb.sch.id',
+                'school_days' => [1, 2, 3, 4, 5],
                 'attendance_opening_time' => '05:00:00',
                 'on_time_deadline' => '07:00:00',
                 'attendance_closing_time' => '12:00:00',

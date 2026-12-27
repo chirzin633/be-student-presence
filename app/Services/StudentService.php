@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Storage;
 
 class StudentService
 {
+    public function __construct(private BarcodeService $barcodeService) {}
+
     public function listStudents($filters)
     {
         $query = Student::with(['activeBarcode', 'currentClassPlacement.classGroup.gradeLevel', 'currentClassPlacement.classGroup.major']);
@@ -70,12 +72,16 @@ class StudentService
                 ]);
 
                 // generate barcode awal
-                StudentBarcode::create([
-                    'student_id' => $student->id,
-                    'barcode_value' => $data['barcode_value'],
-                    'is_active' => true,
-                    'reason' => 'initial',
-                ]);
+                if (!empty($data['barcode_value'])) {
+                    StudentBarcode::create([
+                        'student_id' => $student->id,
+                        'barcode_value' => $data['barcode_value'],
+                        'is_active' => true,
+                        'reason' => 'initial',
+                    ]);
+                } else {
+                    $this->barcodeService->createUniqueBarcode($student->id, 'initial');
+                }
 
                 activity()
                     ->performedOn($student)

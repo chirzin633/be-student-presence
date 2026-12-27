@@ -18,6 +18,7 @@ class HomeroomAssignment extends Model
         'class_id',
         'academic_year_id',
         'is_active',
+        'ended_at',
         'notes',
     ];
 
@@ -26,6 +27,7 @@ class HomeroomAssignment extends Model
     {
         return [
             'is_active' => 'boolean',
+            'ended_at' => 'datetime'
         ];
     }
 

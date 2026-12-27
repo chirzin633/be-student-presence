@@ -45,6 +45,12 @@ class AttendanceRecordPolicy
         );
     }
 
+    public function createForClass(User $user, $classId)
+    {
+        return $user->isTeacher()
+            && TeacherClassAssignment::teacherHasActiveAssignment($user->id, $classId);
+    }
+
     public function delete(User $user, AttendanceRecord $record)
     {
         return false;

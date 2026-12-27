@@ -18,6 +18,7 @@ class SchoolSetting extends Model
         'school_address',
         'school_phone',
         'school_email',
+        'school_days',
         'attendance_opening_time',
         'on_time_deadline',
         'attendance_closing_time',
@@ -31,12 +32,20 @@ class SchoolSetting extends Model
             'attendance_opening_time' => 'datetime:H:i:s',
             'on_time_deadline' => 'datetime:H:i:s',
             'attendance_closing_time' => 'datetime:H:i:s',
+            'school_days' => 'array',
         ];
     }
 
     public static function getActive(): ?self
     {
         return static::first();
+    }
+
+    public const DEFAULT_SCHOOL_DAYS = [1, 2, 3, 4, 5]; // [1..6] jika sekolah 6 hari
+
+    public function schoolDays()
+    {
+        return array_map('intval', $this->school_days ?? self::DEFAULT_SCHOOL_DAYS);
     }
 
     public function isAttendanceOpenNow()

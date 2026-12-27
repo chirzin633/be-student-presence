@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('school_phone')->nullable();
             $table->string('school_email')->nullable();
 
+            $table->json('school_days')->nullable();
+
             $table->time('attendance_opening_time')->default('06:00:00');
             $table->time('on_time_deadline')->default('07:00:00');
             $table->time('attendance_closing_time')->default('12:00:00');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -60,10 +61,13 @@ class SchoolCalendar extends Model
     // Helper untuk cek apakah suatu tanggal adalah hari sekolah.
     public static function checkIsSchoolDay($date): bool
     {
-        $nonSchoolDay = static::coversDate($date)
-            ->nonSchoolDays()
-            ->exists();
 
-        return !$nonSchoolDay;
+        if (static::coversDate($date)->nonSchoolDays()->exists()) {
+            return false;
+        }
+
+        $days = SchoolSetting::getActive()?->schoolDays() ?? SchoolSetting::DEFAULT_SCHOOL_DAYS;
+
+        return in_array(Carbon::parse($date)->dayOfWeekIso, $days, true);
     }
 }

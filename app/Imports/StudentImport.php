@@ -42,9 +42,6 @@ class StudentImport implements ToCollection, WithHeadingRow
             } elseif (!in_array(strtoupper($rowData['gender']), ['L', 'P'])) {
                 $rowErrors[] = 'Gender harus L atau P.';
             }
-            if (empty($rowData['barcode_value'])) {
-                $rowErrors[] = 'Barcode wajib diisi.';
-            }
 
             // validasi form tanggal
             if ($rowData['date_of_birth_raw'] !== '' && $rowData['date_of_birth'] === null) {

@@ -34,7 +34,7 @@ class StoreStudentRequest extends FormRequest
             'date_of_birth' => ['nullable', 'date'],
             'address' => ['nullable', 'string'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'barcode_value' => ['required', 'string', 'max:100', Rule::unique('student_barcodes', 'barcode_value')],
+            'barcode_value' => ['nullable', 'string', 'max:100', Rule::unique('student_barcodes', 'barcode_value')],
         ];
     }
 

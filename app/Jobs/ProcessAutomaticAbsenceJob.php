@@ -7,15 +7,17 @@ use App\Models\SchoolCalendar;
 use App\Models\Student;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
-class ProcessAutomaticAbsenceJob implements ShouldQueue
+class ProcessAutomaticAbsenceJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -24,6 +26,13 @@ class ProcessAutomaticAbsenceJob implements ShouldQueue
     public int $tries = 3;
 
     public int $backoff = 60;
+
+    public int $uniqueFor = 600; // cegah job menumpuk di antrean
+
+    public function uniqueId(): string
+    {
+        return $this->targetDate ?? now('Asia/Jakarta')->toDateString();
+    }
 
     public function __construct(private $targetDate = null) {}
 
@@ -80,10 +89,7 @@ class ProcessAutomaticAbsenceJob implements ShouldQueue
                 }
             });
 
-        if ($createdCount === 0 && $skippedCount === 0) {
-            Log::info("Auto-absence: No eligible students found for {$today}.");
-            return;
-        }
+        Cache::put("auto-absence:{$today}", true, now()->addDays(2));
 
         Log::info("Auto-absence completed for {$today}: {$createdCount} created, {$skippedCount} skipped.");
     }

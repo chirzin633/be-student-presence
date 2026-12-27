@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ClassGroup;
 use App\Models\HomeroomAssignment;
 use App\Models\TeacherClassAssignment;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +44,7 @@ class TeacherAssignmentService
             ])->first();
 
             if ($assignment) {
-                $assignment->update(['is_active' => false]);
+                $assignment->update(['is_active' => false, 'ended_at' => now()]);
 
                 activity()
                     ->performedOn($assignment)
@@ -55,21 +56,30 @@ class TeacherAssignmentService
     public function assignHomeroom($userId, $classId, $academicYearId)
     {
         return DB::transaction(function () use ($userId, $classId, $academicYearId) {
-            $assignment = HomeroomAssignment::updateOrCreate(
-                [
 
-                    'class_id' => $classId,
-                    'academic_year_id' => $academicYearId,
+            ClassGroup::lockForUpdate()->findOrFail($classId);
 
-                ],
-                [
-                    'user_id' => $userId,
-                    'is_active' => true,
-                ]
-            );
+            $current = HomeroomAssignment::forClass($classId)
+                ->where('academic_year_id', $academicYearId)
+                ->active()
+                ->first();
+
+            if ($current && (int) $current->user_id === (int) $userId) {
+                return $current;
+            }
+
+            $current?->update(['is_active' => false, 'ended_at' => now()]);
+
+            $assignment = HomeroomAssignment::create([
+                'user_id' => $userId,
+                'class_id' => $classId,
+                'academic_year_id' => $academicYearId,
+                'is_active' => true,
+            ]);
 
             activity()
                 ->performedOn($assignment)
+                ->withProperties(['previous_user_id' => $current?->user_id])
                 ->log('Homeroom teacher assigned');
 
             return $assignment->fresh();
