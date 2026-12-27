@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\MajorController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SchoolCalendarController;
 use App\Http\Controllers\Api\SchoolSettingController;
+use App\Http\Controllers\Api\StudentCardController;
 use App\Http\Controllers\Api\StudentContactController;
 use App\Http\Controllers\Api\StudentController;
 use App\Http\Controllers\Api\StudentImportController;
@@ -217,5 +218,12 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
             Route::put('/{classGroup}', [ClassGroupController::class, 'update']);
             Route::patch('/{classGroup}/deactivate', [ClassGroupController::class, 'deactivate']);
         });
+    });
+
+    // student card printing
+    Route::middleware('can:manage-students')->group(function () {
+        Route::get('/students/{student}/card', [StudentCardController::class, 'individual']);
+        Route::get('/students/cards/bulk', [StudentCardController::class, 'bulkByClass']);
+        Route::get('/students/cards/all', [StudentCardController::class, 'allActive']);
     });
 });
