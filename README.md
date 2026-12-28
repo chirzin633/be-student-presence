@@ -1,59 +1,223 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Presensi Siswa Backend API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive REST API built with Laravel for managing student presence (attendance), student data, academic structures, device kiosk scanning, and reporting. Designed to power web dashboards and mobile/kiosk applications.
 
-## About Laravel
+![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat&logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=flat&logo=php&logoColor=white)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Table of Contents
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Tech Stack & Architecture](#tech-stack--architecture)
+- [Prerequisites](#prerequisites)
+- [Local Installation](#local-installation)
+- [Environment Variables](#environment-variables)
+- [Authentication](#authentication)
+- [API Endpoints](#api-endpoints)
+- [Response Format](#response-format)
+- [Testing](#testing)
+- [Deployment Notes](#deployment-notes)
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tech Stack & Architecture
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Framework:** Laravel 12.x (PHP 8.2+)
+- **Database:** MySQL 8.0 / PostgreSQL 15
+- **Authentication:** Laravel Sanctum (Bearer Token with Abilities/Scopes)
+- **Documentation:** Dedoc Scramble (`/docs/api`)
+- **Packages:**
+    - `barryvdh/laravel-dompdf` (PDF Generation / Student Cards & Reports)
+    - `maatwebsite/excel` (Excel Student Import & Export)
+    - `picqer/php-barcode-generator` (Barcode & QR Code generation)
+    - `spatie/laravel-activitylog` (Audit & Activity Logging)
+    - `spatie/laravel-backup` (Database & file backups)
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Local Installation
 
-### Premium Partners
+1. **Clone the repository**
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+    ```bash
+    git clone https://github.com/your-username/backend-student-presence.git
+    cd backend-student-presence
+    ```
 
-## Contributing
+2. **Install PHP dependencies**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+    ```bash
+    composer install
+    ```
 
-## Code of Conduct
+3. **Configure environment variables**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
 
-## Security Vulnerabilities
+4. **Set up the database**
+   Update `DB_*` credentials in your `.env` file, then run migrations and seeders:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+    ```bash
+    php artisan migrate --seed
+    ```
 
-## License
+5. **Create storage symlink**
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+    ```bash
+    php artisan storage:link
+    ```
+
+6. **Start the local development server**
+    ```bash
+    php artisan serve
+    ```
+    The API will be accessible at `http://127.0.0.1:8000`.
+
+---
+
+## Environment Variables
+
+Key environment variables required in `.env`:
+
+| Variable        | Description         | Example                 |
+| :-------------- | :------------------ | :---------------------- |
+| `APP_NAME`      | Application Name    | `PresensiSiswa`         |
+| `APP_ENV`       | Environment         | `local`                 |
+| `APP_KEY`       | Encryption Key      | `base64:...`            |
+| `APP_DEBUG`     | Debug Mode          | `true`                  |
+| `APP_URL`       | Base URL of the API | `http://localhost:8000` |
+| `DB_CONNECTION` | Database driver     | `mysql`                 |
+| `DB_HOST`       | Database host       | `127.0.0.1`             |
+| `DB_PORT`       | Database port       | `3306`                  |
+| `DB_DATABASE`   | Database name       | `presensi_siswa`        |
+| `DB_USERNAME`   | Database username   | `root`                  |
+| `DB_PASSWORD`   | Database password   | ``                      |
+
+---
+
+## Authentication
+
+This API uses **Bearer Token authentication** via Laravel Sanctum with route-level abilities/scopes. Include the token in the `Authorization` header for all protected routes:
+
+```http
+Authorization: Bearer <your_access_token>
+Accept: application/json
+```
+
+---
+
+## API Endpoints
+
+> **Full Interactive Documentation:** Available via Dedoc Scramble at `GET /docs/api` when running locally.
+
+### Authentication
+
+| Method | Endpoint       | Description                          | Auth Required  |
+| :----- | :------------- | :----------------------------------- | :------------- |
+| `POST` | `/api/login`   | Authenticate user & get access token | No (Throttled) |
+| `POST` | `/api/logout`  | Revoke current access token          | Yes            |
+| `GET`  | `/api/profile` | Get authenticated user profile       | Yes            |
+
+### Dashboard & Summaries
+
+| Method | Endpoint                 | Description                  | Auth Required          |
+| :----- | :----------------------- | :--------------------------- | :--------------------- |
+| `GET`  | `/api/dashboard/summary` | Get attendance summary stats | Yes (`dashboard:read`) |
+
+### Attendance & Scans (Kiosk / Device)
+
+| Method | Endpoint                                   | Description                                   | Auth Required           |
+| :----- | :----------------------------------------- | :-------------------------------------------- | :---------------------- |
+| `POST` | `/api/device/attendance`                   | Record attendance scan via barcode/device     | Yes (`attendance:scan`) |
+| `GET`  | `/api/device/sync-data`                    | Sync offline records / master data for device | Yes (`attendance:sync`) |
+| `GET`  | `/api/attendance-records`                  | List attendance records with filters          | Yes                     |
+| `POST` | `/api/attendance-records`                  | Manual attendance entry                       | Yes                     |
+| `GET`  | `/api/attendance-records/{id}/corrections` | List attendance corrections                   | Yes                     |
+| `POST` | `/api/attendance-records/{id}/corrections` | Request/submit attendance correction          | Yes                     |
+
+### Students Management
+
+| Method  | Endpoint                             | Description                              | Auth Required                   |
+| :------ | :----------------------------------- | :--------------------------------------- | :------------------------------ |
+| `GET`   | `/api/students`                      | List all students (paginated & filtered) | Yes                             |
+| `GET`   | `/api/students/{id}`                 | Retrieve specific student details        | Yes                             |
+| `POST`  | `/api/students`                      | Register a new student                   | Yes (Admin / `manage-students`) |
+| `PUT`   | `/api/students/{id}`                 | Update student data                      | Yes (Admin / `manage-students`) |
+| `PATCH` | `/api/students/{id}/deactivate`      | Deactivate student account               | Yes (Admin)                     |
+| `PATCH` | `/api/students/{id}/reactivate`      | Reactivate student account               | Yes (Admin)                     |
+| `POST`  | `/api/students/{id}/replace-barcode` | Replace student barcode                  | Yes (Admin)                     |
+| `POST`  | `/api/students/{id}/transfer`        | Transfer student class placement         | Yes (Admin)                     |
+
+### Student Import & Bulk Actions
+
+| Method | Endpoint                        | Description                       | Auth Required |
+| :----- | :------------------------------ | :-------------------------------- | :------------ |
+| `GET`  | `/api/students/import/template` | Download Excel import template    | Yes (Admin)   |
+| `POST` | `/api/students/import/preview`  | Preview student Excel import data | Yes (Admin)   |
+| `POST` | `/api/students/import/confirm`  | Confirm & execute student import  | Yes (Admin)   |
+
+---
+
+## Response Format
+
+All responses follow a standardized JSON structure:
+
+### Success (`200 OK` / `201 Created`)
+
+```json
+{
+    "success": true,
+    "message": "Data retrieved successfully.",
+    "data": {
+        "id": 1,
+        "name": "Sample Resource"
+    }
+}
+```
+
+### Validation Error (`422 Unprocessable Entity`)
+
+```json
+{
+    "success": false,
+    "message": "The given data was invalid.",
+    "errors": {
+        "nis": ["The nis field is required."]
+    }
+}
+```
+
+---
+
+## Testing
+
+Run the automated test suite using PHPUnit:
+
+```bash
+php artisan test
+```
+
+To run tests with code coverage:
+
+```bash
+php artisan test --coverage
+```
+
+---
+
+## Deployment Notes
+
+Before deploying to production, ensure the following optimization commands are executed:
+
+```bash
+composer install --optimize-autoloader --no-dev
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan queue:restart
+```
