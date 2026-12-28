@@ -163,6 +163,7 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::get('/login-activity', [LoginActivityLogController::class, 'index']);
         Route::get('/configuration-history', [ConfigurationHistoryController::class, 'index']);
         Route::get('/sync-logs', [AttendanceSyncLogController::class, 'index']);
+        Route::post('/sync-logs/{syncLog}/retry', [AttendanceSyncLogController::class, 'retry'])->middleware('can:manage-devices');
         Route::get('/activity-log', [ActivityLogController::class, 'index']);
     });
 

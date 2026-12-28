@@ -3,8 +3,11 @@
 namespace App\Services;
 
 use App\Models\AttendanceDevice;
+use App\Models\AttendanceRecord;
 use App\Models\AttendanceSyncLog;
 use App\Models\Student;
+use DomainException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -32,6 +35,7 @@ class DeviceService
 
             activity()
                 ->performedOn($device)
+                ->causedBy(Auth::user())
                 ->withProperties(['device_code' => $device->device_code])
                 ->log('Attendance device registered');
 
@@ -51,6 +55,7 @@ class DeviceService
 
             activity()
                 ->performedOn($device)
+                ->causedBy(Auth::user())
                 ->log('Attendance device disabled');
         });
     }
@@ -110,6 +115,72 @@ class DeviceService
         return AttendanceSyncLog::where('device_id', $deviceId)
             ->latest('synced_at')
             ->paginate($perPage);
+    }
+
+    public function retryFailedSync(AttendanceSyncLog $syncLog)
+    {
+        return DB::transaction(function () use ($syncLog) {
+            $lockedLog = AttendanceSyncLog::whereKey($syncLog->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($lockedLog->status !== 'failed') {
+                throw new DomainException('Hanya transaksi dengan status failed yang dapat di-retry.');
+            }
+
+            if (empty($lockedLog->transaction_uuid)) {
+                throw new DomainException('Transaksi ini tidak memiliki UUID dan tidak dapat di-retry dari server.');
+            }
+
+            $previousError = $lockedLog->error_message;
+            $existing = AttendanceRecord::byTransactionUuid($lockedLog->transaction_uuid)->first();
+
+            if ($existing) {
+                $lockedLog->update([
+                    'status' => 'synchronized',
+                    'error_message' => 'Resolved via manual retry: record already exists.',
+                ]);
+
+                activity()
+                    ->performedOn($lockedLog)
+                    ->causedBy(Auth::user())
+                    ->withProperties([
+                        'transaction_uuid' => $lockedLog->transaction_uuid,
+                        'action' => 'manual_retry_resolved',
+                        'previous_error' => $previousError,
+                    ])
+                    ->log('Failed sync manually retried (already resolved)');
+
+                return [
+                    'message' => 'Transaksi sudah berhasil disinkronkan sebelumnya. Status diperbarui.',
+                    'resolved' => true,
+                    'attendance_record_id' => $existing->id,
+                ];
+            }
+
+            $lockedLog->update([
+                'status' => 'pending',
+                'retry_count' => $lockedLog->retry_count + 1,
+                'error_message' => 'Manual retry initiated by admin. Waiting for device to re-submit.',
+            ]);
+
+            activity()
+                ->performedOn($lockedLog)
+                ->causedBy(Auth::user())
+                ->withProperties([
+                    'transaction_uuid' => $lockedLog->transaction_uuid,
+                    'device_id' => $lockedLog->device_id,
+                    'action' => 'manual_retry_initiated',
+                    'previous_error' => $previousError,
+                ])
+                ->log('Failed sync manually retried by admin');
+
+            return [
+                'message' => 'Retry manual dicatat. Perangkat akan mencoba sinkronisasi ulang saat online berikutnya.',
+                'resolved' => false,
+                'retry_count' => $lockedLog->retry_count,
+            ];
+        });
     }
 
     private function generateUniqueDeviceCode()

@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceSyncLog;
+use App\Services\DeviceService;
+use Carbon\Carbon;
+use DomainException;
 use Illuminate\Http\Request;
 
 class AttendanceSyncLogController extends Controller
 {
+    public function __construct(private DeviceService $deviceService) {}
+
     public function index(Request $request)
     {
         $filters = $request->validate([
@@ -33,10 +38,16 @@ class AttendanceSyncLogController extends Controller
 
         // filter by date range
         if (!empty($filters['start_date'])) {
-            $query->where('synced_at', '>=', $filters['start_date']);
+            $start = Carbon::createFromFormat('!Y-m-d', $filters['start_date'], 'Asia/Jakarta')
+                ->startOfDay()
+                ->utc();
+            $query->where('synced_at', '>=', $start);
         }
         if (!empty($filters['end_date'])) {
-            $query->where('synced_at', '<=', $filters['end_date'] . ' 23:59:59');
+            $end = Carbon::createFromFormat('!Y-m-d', $filters['end_date'], 'Asia/Jakarta')
+                ->endOfDay()
+                ->utc();
+            $query->where('synced_at', '<=', $end);
         }
 
         // filter by transaction UUID
@@ -69,5 +80,21 @@ class AttendanceSyncLogController extends Controller
                 'total' => $logs->total(),
             ],
         ]);
+    }
+
+    public function retry(AttendanceSyncLog $syncLog)
+    {
+        try {
+            $result = $this->deviceService->retryFailedSync($syncLog);
+
+            return response()->json([
+                'message' => $result['message'],
+                'data' => $result,
+            ]);
+        } catch (DomainException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 }
