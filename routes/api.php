@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\ConfigurationHistoryController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\DeviceController;
 use App\Http\Controllers\Api\GradeLevelController;
+use App\Http\Controllers\Api\HomeroomDashboardController;
 use App\Http\Controllers\Api\LoginActivityLogController;
 use App\Http\Controllers\Api\MajorController;
 use App\Http\Controllers\Api\ReportController;
@@ -229,4 +230,15 @@ Route::middleware(['auth:sanctum', 'ability:dashboard:read'])->group(function ()
         Route::get('/students/cards/bulk', [StudentCardController::class, 'bulkByClass']);
         Route::get('/students/cards/all', [StudentCardController::class, 'allActive']);
     });
+
+    // homeroom dashboard - teacher hanya bisa akses kelas yg jadi wali kelas
+    Route::prefix('dashboard/homeroom/{classId}')
+        ->whereNumber('classId')
+        ->group(function () {
+            Route::get('/summary', [HomeroomDashboardController::class, 'summary']);
+            Route::get('/monthly-recap', [HomeroomDashboardController::class, 'monthlyRecap']);
+            Route::get('/late-absent', [HomeroomDashboardController::class, 'lateAndAbsent']);
+            Route::get('/early-dismissals', [HomeroomDashboardController::class, 'earlyDismissals']);
+            Route::get('/incidents', [HomeroomDashboardController::class, 'incidents']);
+        });
 });
