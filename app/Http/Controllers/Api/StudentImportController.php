@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exports\TemplateExport;
 use App\Http\Controllers\Controller;
 use App\Services\StudentImportService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Facades\Excel;
 
 class StudentImportController extends Controller
@@ -108,18 +106,6 @@ class StudentImportController extends Controller
 
     private function downloadExcelTemplate(array $template, string $filename)
     {
-        return Excel::download(new class($template) implements FromCollection, WithHeadings {
-            public function __construct(private array $data) {}
-
-            public function collection(): Collection
-            {
-                return collect(array_slice($this->data, 1));
-            }
-
-            public function headings(): array
-            {
-                return $this->data[0];
-            }
-        }, $filename);
+        return Excel::download(new TemplateExport($template), $filename);
     }
 }
